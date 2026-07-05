@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Expense - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card p-4 shadow border">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-edit me-2"></i>Edit Expense Entry
+            </h5>
+            
+            <form action="{{ url_for('expense.edit', expense_id=expense.expense_id) }}" method="POST">
+                <!-- Amount -->
+                <div class="mb-3">
+                    <label for="amount" class="form-label font-weight-medium">Amount (INR)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25" id="amount" name="amount" required value="{{ expense.amount }}">
+                    </div>
+                </div>
+                
+                <!-- Category Select -->
+                <div class="mb-3">
+                    <label for="category" class="form-label font-weight-medium">Category</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-tags text-secondary"></i></span>
+                        <select class="form-select border-start-0 border-secondary border-opacity-25" id="category" name="category" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if expense.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Description -->
+                <div class="mb-3">
+                    <label for="description" class="form-label font-weight-medium">Description</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-info-circle text-secondary"></i></span>
+                        <input type="text" class="form-control border-start-0 border-secondary border-opacity-25" id="description" name="description" value="{{ expense.description or '' }}">
+                    </div>
+                </div>
+                
+                <!-- Date -->
+                <div class="mb-4">
+                    <label for="date" class="form-label font-weight-medium">Date of Transaction</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-calendar-days text-secondary"></i></span>
+                        <input type="date" class="form-control border-start-0 border-secondary border-opacity-25" id="date" name="date" required value="{{ expense.date }}">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary flex-grow-1 py-2 shadow hover-lift">
+                        <i class="fa-solid fa-save me-2"></i>Update Entry
+                    </button>
+                    <a href="{{ url_for('expense.index') }}" class="btn btn-outline-secondary py-2 px-3">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

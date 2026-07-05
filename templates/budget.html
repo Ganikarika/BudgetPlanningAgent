@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Budget Module - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Budget Input Card -->
+    <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-sliders me-2"></i>Configure Budget Model
+            </h5>
+            <p class="text-secondary fs-7 mb-4">
+                Define your income, fixed constraints (like rent or key utility bills), and customize your spending allocation ratio.
+            </p>
+            
+            <form action="{{ url_for('budget.update') }}" method="POST">
+                <!-- Income -->
+                <div class="mb-3">
+                    <label for="monthly_income" class="form-label font-weight-medium">Monthly Income (INR)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25 font-weight-bold" id="monthly_income" name="monthly_income" required value="{{ budget.monthly_income }}">
+                    </div>
+                </div>
+                
+                <!-- Fixed Expenses -->
+                <div class="mb-3">
+                    <label for="fixed_expenses" class="form-label font-weight-medium">Estimated Monthly Fixed Expenses (Rent/Bills)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25" id="fixed_expenses" name="fixed_expenses" required value="{{ budget.fixed_expenses }}">
+                    </div>
+                    <small class="text-secondary fs-8 mt-1 d-block">This represents your mandatory monthly commitments.</small>
+                </div>
+                
+                <!-- Allocation Percentages -->
+                <h6 class="font-weight-bold text-secondary mt-4 mb-2">Custom Ratio Splits (%)</h6>
+                <div class="row g-2 mb-4">
+                    <div class="col-4">
+                        <label for="needs_percentage" class="form-label fs-8 text-secondary mb-1">Needs</label>
+                        <input type="number" class="form-control form-control-sm text-center" id="needs_percentage" name="needs_percentage" required value="{{ budget.needs_percentage }}">
+                    </div>
+                    <div class="col-4">
+                        <label for="wants_percentage" class="form-label fs-8 text-secondary mb-1">Wants</label>
+                        <input type="number" class="form-control form-control-sm text-center" id="wants_percentage" name="wants_percentage" required value="{{ budget.wants_percentage }}">
+                    </div>
+                    <div class="col-4">
+                        <label for="savings_percentage" class="form-label fs-8 text-secondary mb-1">Savings</label>
+                        <input type="number" class="form-control form-control-sm text-center" id="savings_percentage" name="savings_percentage" required value="{{ budget.savings_percentage }}">
+                    </div>
+                </div>
+                <div class="alert alert-info py-2 px-3 border-0 rounded fs-8 text-center" role="alert">
+                    <i class="fa-solid fa-circle-info me-1"></i> Ratios must sum up to exactly **100%** (e.g. 50 / 30 / 20).
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow hover-lift mt-2">
+                    <i class="fa-solid fa-arrows-spin me-2"></i>Generate Recommendations
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Budget Calculation Results -->
+    <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-wallet me-2"></i>Recommended vs Actual Allocations
+            </h5>
+            
+            <div class="row g-3 mb-4 mt-1">
+                <!-- Needs Column -->
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-secondary bg-opacity-10 text-center">
+                        <h6 class="text-secondary font-weight-medium fs-8 mb-1">Needs Budget ({{ budget.needs_percentage }}%)</h6>
+                        <span class="fs-5 font-weight-bold text-primary">₹{{ recommendations.needs_budget | round(2) }}</span>
+                    </div>
+                </div>
+                
+                <!-- Wants Column -->
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-secondary bg-opacity-10 text-center">
+                        <h6 class="text-secondary font-weight-medium fs-8 mb-1">Wants Budget ({{ budget.wants_percentage }}%)</h6>
+                        <span class="fs-5 font-weight-bold text-cyan">₹{{ recommendations.wants_budget | round(2) }}</span>
+                    </div>
+                </div>
+                
+                <!-- Savings Column -->
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-secondary bg-opacity-10 text-center">
+                        <h6 class="text-secondary font-weight-medium fs-8 mb-1">Savings Target ({{ budget.savings_percentage }}%)</h6>
+                        <span class="fs-5 font-weight-bold text-success">₹{{ recommendations.savings_budget | round(2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare Progress Bars -->
+            <h6 class="font-weight-bold text-secondary mb-3 mt-4">Current Month Budget Utilization</h6>
+            
+            <!-- Needs utilization -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="font-weight-medium"><i class="fa-solid fa-house-chimney text-primary me-2"></i>Needs Category Spent</span>
+                    {% set needs_used_pct = (actual_needs / recommendations.needs_budget * 100) if recommendations.needs_budget > 0 else 0 %}
+                    <span class="font-weight-bold {% if needs_used_pct > 100 %}text-danger{% endif %}">
+                        ₹{{ actual_needs | round(2) }} / ₹{{ recommendations.needs_budget | round(2) }} ({{ needs_used_pct | round(1) }}%)
+                    </span>
+                </div>
+                <div class="progress" style="height: 12px;">
+                    <div class="progress-bar {% if needs_used_pct > 100 %}bg-danger{% else %}bg-primary{% endif %}" role="progressbar" style="width: {{ [needs_used_pct, 100]|min }}%"></div>
+                </div>
+            </div>
+            
+            <!-- Wants utilization -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="font-weight-medium"><i class="fa-solid fa-gamepad text-cyan me-2"></i>Wants Category Spent</span>
+                    {% set wants_used_pct = (actual_wants / recommendations.wants_budget * 100) if recommendations.wants_budget > 0 else 0 %}
+                    <span class="font-weight-bold {% if wants_used_pct > 100 %}text-danger{% endif %}">
+                        ₹{{ actual_wants | round(2) }} / ₹{{ recommendations.wants_budget | round(2) }} ({{ wants_used_pct | round(1) }}%)
+                    </span>
+                </div>
+                <div class="progress" style="height: 12px;">
+                    <div class="progress-bar {% if wants_used_pct > 100 %}bg-danger{% else %}bg-cyan{% endif %}" role="progressbar" style="width: {{ [wants_used_pct, 100]|min }}%"></div>
+                </div>
+            </div>
+
+            <!-- Savings performance -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="font-weight-medium"><i class="fa-solid fa-piggy-bank text-success me-2"></i>Remaining Balance (Actual Savings)</span>
+                    {% set savings_pct_achieved = (actual_savings / recommendations.savings_budget * 100) if recommendations.savings_budget > 0 else 0 %}
+                    <span class="font-weight-bold text-success">
+                        ₹{{ actual_savings | round(2) }} / ₹{{ recommendations.savings_budget | round(2) }} ({{ savings_pct_achieved | round(1) }}%)
+                    </span>
+                </div>
+                <div class="progress" style="height: 12px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ [savings_pct_achieved, 100]|min }}%"></div>
+                </div>
+            </div>
+
+            <!-- Summary Details -->
+            <div class="mt-4 p-3 bg-secondary bg-opacity-10 rounded fs-7">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-secondary">Total Current Monthly Expenses:</span>
+                    <span class="font-weight-bold text-danger">₹{{ actual_total_expense | round(2) }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Net Leftover Balance (Remaining):</span>
+                    <span class="font-weight-bold {% if budget.remaining_amount < 0 %}text-danger{% else %}text-success{% endif %}">
+                        ₹{{ budget.remaining_amount | round(2) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="font-weight-bold mb-3 mt-5"><i class="fa-solid fa-list-check text-primary me-2"></i>Detailed Category Spending Recommendations</h5>
+<div class="glass-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle custom-table mb-0">
+            <thead>
+                <tr>
+                    <th>Expense Category</th>
+                    <th>Type Group</th>
+                    <th>Recommended Amount (INR)</th>
+                    <th>Target Goal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat, amt in recommendations.category_recommendations.items() %}
+                <tr>
+                    <td class="font-weight-medium text-primary">{{ cat }}</td>
+                    <td>
+                        {% if cat in ['Rent', 'Bills', 'Healthcare', 'Food'] %}
+                        <span class="badge bg-primary-subtle text-primary">Need</span>
+                        {% else %}
+                        <span class="badge bg-info-subtle text-cyan">Want</span>
+                        {% endif %}
+                    </td>
+                    <td class="font-weight-bold">₹{{ amt | round(2) }}</td>
+                    <td class="text-secondary fs-8">
+                        Keep current monthly expenses for {{ cat }} below this target.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

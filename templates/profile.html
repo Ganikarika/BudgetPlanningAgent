@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="glass-card p-4 p-md-5 shadow-lg border">
+            <h4 class="font-weight-bold text-primary mb-4 text-center">
+                <i class="fa-solid fa-user-gear me-2"></i>Account Profile Settings
+            </h4>
+            
+            <form action="{{ url_for('auth.profile') }}" method="POST" enctype="multipart/form-data">
+                <!-- Avatar Display & File Upload -->
+                <div class="text-center mb-4">
+                    {% if profile_photo_exists %}
+                    <img src="{{ url_for('static', filename='images/profiles/profile_' ~ user.user_id ~ '.png') }}" class="profile-avatar mb-3 shadow" alt="User Profile Image">
+                    {% else %}
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 shadow" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ user.name[0].upper() }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3 mx-auto" style="max-width: 320px;">
+                        <label for="profile_photo" class="form-label fs-8 text-secondary font-weight-medium">Upload New Profile Photo</label>
+                        <input type="file" class="form-control form-control-sm" id="profile_photo" name="profile_photo" accept="image/*">
+                        <small class="text-secondary fs-8">Allowed formats: PNG, JPG, JPEG (Max 2MB)</small>
+                    </div>
+                </div>
+                
+                <hr class="my-4 border-secondary border-opacity-10">
+
+                <!-- Full Name -->
+                <div class="mb-3">
+                    <label for="name" class="form-label font-weight-medium">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-user text-secondary"></i></span>
+                        <input type="text" class="form-control border-start-0 border-secondary border-opacity-25" id="name" name="name" required value="{{ user.name }}">
+                    </div>
+                </div>
+
+                <!-- Email Address -->
+                <div class="mb-3">
+                    <label for="email" class="form-label font-weight-medium">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-envelope text-secondary"></i></span>
+                        <input type="email" class="form-control border-start-0 border-secondary border-opacity-25" id="email" name="email" required value="{{ user.email }}">
+                    </div>
+                </div>
+                
+                <!-- Password Change (Optional) -->
+                <div class="mb-4">
+                    <label for="password" class="form-label font-weight-medium">New Password (leave blank to keep current)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-key text-secondary"></i></span>
+                        <input type="password" class="form-control border-start-0 border-secondary border-opacity-25" id="password" name="password" placeholder="••••••••">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary flex-grow-1 py-2 fs-6 shadow hover-lift">
+                        <i class="fa-solid fa-save me-2"></i>Save Settings
+                    </button>
+                    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary py-2 px-4">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

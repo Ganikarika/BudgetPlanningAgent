@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Income - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card p-4 shadow border">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-edit me-2"></i>Edit Income Entry
+            </h5>
+            
+            <form action="{{ url_for('income.edit', income_id=income.income_id) }}" method="POST">
+                <!-- Amount -->
+                <div class="mb-3">
+                    <label for="amount" class="form-label font-weight-medium">Amount (INR)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25" id="amount" name="amount" required value="{{ income.amount }}">
+                    </div>
+                </div>
+                
+                <!-- Source -->
+                <div class="mb-3">
+                    <label for="source" class="form-label font-weight-medium">Source / Description</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-briefcase text-secondary"></i></span>
+                        <input type="text" class="form-control border-start-0 border-secondary border-opacity-25" id="source" name="source" required value="{{ income.source }}">
+                    </div>
+                </div>
+                
+                <!-- Date -->
+                <div class="mb-4">
+                    <label for="date" class="form-label font-weight-medium">Date Received</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-calendar-days text-secondary"></i></span>
+                        <input type="date" class="form-control border-start-0 border-secondary border-opacity-25" id="date" name="date" required value="{{ income.date }}">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary flex-grow-1 py-2 shadow hover-lift">
+                        <i class="fa-solid fa-save me-2"></i>Update Entry
+                    </button>
+                    <a href="{{ url_for('income.index') }}" class="btn btn-outline-secondary py-2 px-3">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

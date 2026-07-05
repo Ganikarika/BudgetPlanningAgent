@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<!-- Export Options Panel -->
+<div class="glass-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h5 class="font-weight-bold text-primary mb-1">
+                <i class="fa-solid fa-file-export me-2"></i>Export Financial Reports
+            </h5>
+            <p class="text-secondary fs-7 mb-0">
+                Generate compiled offline reports for tax filings, personal expense records, or bank reviews.
+            </p>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-2">
+            <!-- PDF Generator -->
+            <a href="{{ url_for('reports.export_pdf') }}" class="btn btn-danger shadow-sm hover-lift">
+                <i class="fa-solid fa-file-pdf me-2"></i>Download PDF Report
+            </a>
+            <!-- CSV Generator -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle hover-lift" type="button" id="csvDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa-solid fa-file-csv me-2"></i>Download CSV Data
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="csvDropdown">
+                    <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', report_type='expenses') }}"><i class="fa-solid fa-circle-arrow-up text-danger me-2"></i>Expenses Log (CSV)</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', report_type='income') }}"><i class="fa-solid fa-circle-arrow-down text-success me-2"></i>Incomes Log (CSV)</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', report_type='summary') }}"><i class="fa-solid fa-chart-line text-primary me-2"></i>Financial Summary (CSV)</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Pandas Month Summary Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-calculator me-2"></i>Monthly Summary Stats
+            </h5>
+            
+            <ul class="list-group list-group-flush bg-transparent">
+                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-secondary border-opacity-10 text-secondary">
+                    <span>Income Baseline:</span>
+                    <strong class="text-primary">₹{{ summary.current_month_income | round(2) }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-secondary border-opacity-10 text-secondary">
+                    <span>Total Expenses:</span>
+                    <strong class="text-danger">₹{{ summary.current_month_expenses | round(2) }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-secondary border-opacity-10 text-secondary">
+                    <span>Net Surplus / Deficit:</span>
+                    <strong class="{% if summary.remaining_budget < 0 %}text-danger{% else %}text-success{% endif %}">
+                        ₹{{ summary.remaining_budget | round(2) }}
+                    </strong>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-secondary border-opacity-10 text-secondary">
+                    <span>Current Savings Ratio:</span>
+                    <strong class="text-success">{{ summary.savings_percentage }}%</strong>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0 text-secondary">
+                    <span>Average Spend / Transaction:</span>
+                    <strong class="text-primary">₹{{ summary.average_transaction_spend }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Highlights Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-crown me-2"></i>Transaction Highlights
+            </h5>
+            
+            <div class="mb-3 p-3 rounded bg-secondary bg-opacity-10">
+                <h6 class="text-secondary fs-8 font-weight-bold text-uppercase mb-1">Highest Single Expense</h6>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold text-danger">₹{{ highlights.highest_expense.amount | round(2) }}</span>
+                    <span class="badge bg-danger-subtle text-danger">{{ highlights.highest_expense.category }}</span>
+                </div>
+                <small class="text-secondary fs-8 d-block mt-1">Detail: {{ highlights.highest_expense.description }}</small>
+            </div>
+
+            <div class="p-3 rounded bg-secondary bg-opacity-10">
+                <h6 class="text-secondary fs-8 font-weight-bold text-uppercase mb-1">Lowest Single Expense</h6>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold text-success">₹{{ highlights.lowest_expense.amount | round(2) }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ highlights.lowest_expense.category }}</span>
+                </div>
+                <small class="text-secondary fs-8 d-block mt-1">Detail: {{ highlights.lowest_expense.description }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category spending ranking table -->
+    <div class="col-md-12 col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-ranking-star me-2"></i>Category Spending Rank
+            </h5>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle custom-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Logged</th>
+                            <th>Share (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rank in category_ranking %}
+                        <tr>
+                            <td class="font-weight-medium text-primary">{{ rank.category }}</td>
+                            <td class="font-weight-bold">₹{{ rank.total | round(2) }}</td>
+                            <td><span class="badge bg-info-subtle text-cyan">{{ rank.percentage }}%</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-secondary py-4">No records to rank.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Savings Growth History Chart -->
+<div class="glass-card p-4">
+    <h5 class="font-weight-bold text-primary mb-3">
+        <i class="fa-solid fa-chart-line me-2"></i>Savings Growth History
+    </h5>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle custom-table mb-0">
+            <thead>
+                <tr>
+                    <th>Month Timeline</th>
+                    <th>Net Month Savings</th>
+                    <th>Cumulative Savings Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for growth in highlights.savings_growth %}
+                <tr>
+                    <td class="font-weight-medium text-primary">{{ growth.month }}</td>
+                    <td class="font-weight-bold {% if growth.net < 0 %}text-danger{% else %}text-success{% endif %}">
+                        ₹{{ growth.net | round(2) }}
+                    </td>
+                    <td class="font-weight-bold text-success">
+                        ₹{{ growth.cumulative | round(2) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-secondary py-4">Accumulate transactions over calendar months to project historical growth charts.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

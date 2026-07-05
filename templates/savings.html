@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Savings Goals - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add Savings Goal Card -->
+    <div class="col-md-5 col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h5 class="font-weight-bold text-primary mb-3">
+                <i class="fa-solid fa-bullseye me-2"></i>Create Savings Goal
+            </h5>
+            
+            <form action="{{ url_for('savings.add') }}" method="POST">
+                <!-- Goal Name -->
+                <div class="mb-3">
+                    <label for="goal" class="form-label font-weight-medium">Savings Objective / Goal</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-gift text-secondary"></i></span>
+                        <input type="text" class="form-control border-start-0 border-secondary border-opacity-25" id="goal" name="goal" required placeholder="e.g. Emergency Fund, New Laptop, Vacation...">
+                    </div>
+                </div>
+
+                <!-- Target Amount -->
+                <div class="mb-3">
+                    <label for="target_amount" class="form-label font-weight-medium">Target Amount (INR)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25 font-weight-bold" id="target_amount" name="target_amount" required placeholder="25000.00">
+                    </div>
+                </div>
+                
+                <!-- Initial Saved Amount -->
+                <div class="mb-3">
+                    <label for="current_amount" class="form-label font-weight-medium">Initial Saved Amount (INR)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25">₹</span>
+                        <input type="number" step="0.01" class="form-control border-start-0 border-secondary border-opacity-25" id="current_amount" name="current_amount" value="0.00" required>
+                    </div>
+                </div>
+                
+                <!-- Deadline Date -->
+                <div class="mb-4">
+                    <label for="deadline" class="form-label font-weight-medium">Target Deadline</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25"><i class="fa-solid fa-clock text-secondary"></i></span>
+                        <input type="date" class="form-control border-start-0 border-secondary border-opacity-25" id="deadline" name="deadline" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow hover-lift">
+                    <i class="fa-solid fa-plus me-2"></i>Create Goal
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Active Savings Goals Grid -->
+    <div class="col-md-7 col-lg-8">
+        <div class="row g-3">
+            <h5 class="font-weight-bold text-primary mb-2">
+                <i class="fa-solid fa-bullseye me-2"></i>Active Savings Milestones
+            </h5>
+            
+            {% for g in goals %}
+            <div class="col-md-12">
+                <div class="glass-card p-4 hover-lift">
+                    <!-- Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div>
+                            <h5 class="mb-0 font-weight-bold text-primary">{{ g.goal }}</h5>
+                            <small class="text-secondary">Target Date: {{ g.deadline.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <span class="badge bg-success-subtle text-success fs-7">{{ g.completion_percentage }}% Completed</span>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-3" style="height: 14px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ g.completion_percentage }}%" aria-valuenow="{{ g.completion_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-secondary fs-7">Saved: **₹{{ g.current_amount | round(2) }}** of **₹{{ g.target_amount | round(2) }}**</span>
+                        <small class="text-secondary fs-8"><i class="fa-solid fa-calendar-check text-info me-1"></i>Due date check</small>
+                    </div>
+                    
+                    <!-- Quick Update and Delete Form -->
+                    <div class="border-top pt-3 border-secondary border-opacity-10">
+                        <form action="{{ url_for('savings.edit', saving_id=g.saving_id) }}" method="POST" class="row g-2 align-items-end">
+                            <input type="hidden" name="goal" value="{{ g.goal }}">
+                            <input type="hidden" name="target_amount" value="{{ g.target_amount }}">
+                            <input type="hidden" name="deadline" value="{{ g.deadline }}">
+                            
+                            <div class="col-sm-7 col-md-8">
+                                <label class="form-label fs-8 text-secondary mb-1">Update Accumulated Savings (INR)</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-transparent">₹</span>
+                                    <input type="number" step="0.01" name="current_amount" class="form-control" value="{{ g.current_amount }}" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-5 col-md-4 d-inline-flex gap-2">
+                                <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                    <i class="fa-solid fa-circle-check me-1"></i>Update
+                                </button>
+                                <button type="submit" form="deleteGoalForm_{{ g.saving_id }}" class="btn btn-sm btn-outline-danger" title="Delete Goal">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Separate Delete Form reference -->
+                        <form id="deleteGoalForm_{{ g.saving_id }}" action="{{ url_for('savings.delete', saving_id=g.saving_id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this savings goal?')"></form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="glass-card p-5 text-center text-secondary">
+                    <i class="fa-solid fa-piggy-bank fs-1 text-primary mb-3"></i>
+                    <p class="lead mb-0">No active savings goals found.</p>
+                    <p class="fs-7">Create an objective using the form on the left to track progress visually.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

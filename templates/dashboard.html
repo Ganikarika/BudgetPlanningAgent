@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Monthly Income Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift gradient-card-1 border-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Monthly Income</span>
+                <i class="fa-solid fa-indian-rupee-sign text-indigo"></i>
+            </div>
+            <h4 class="font-weight-bold text-indigo mb-1">
+                {{ budget.monthly_income | currency }}
+            </h4>
+            <small class="text-secondary fs-8">Planned baseline</small>
+        </div>
+    </div>
+    
+    <!-- Total Expenses Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift gradient-card-3 border-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Total Expenses</span>
+                <i class="fa-solid fa-receipt text-danger"></i>
+            </div>
+            <h4 class="font-weight-bold text-danger mb-1">
+                {{ summary.current_month_expenses | currency }}
+            </h4>
+            <small class="text-secondary fs-8">Current month total</small>
+        </div>
+    </div>
+    
+    <!-- Remaining Budget Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift gradient-card-2 border-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Remaining Budget</span>
+                <i class="fa-solid fa-wallet text-success"></i>
+            </div>
+            <h4 class="font-weight-bold text-success mb-1">
+                {{ summary.remaining_budget | currency }}
+            </h4>
+            <small class="text-secondary fs-8">Income minus expenses</small>
+        </div>
+    </div>
+    
+    <!-- Savings Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift gradient-card-2 border-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Net Savings</span>
+                <i class="fa-solid fa-vault text-success"></i>
+            </div>
+            <h4 class="font-weight-bold text-success mb-1">
+                {{ summary.remaining_budget | currency }}
+            </h4>
+            <small class="text-secondary fs-8">Savings rate: {{ summary.savings_percentage }}%</small>
+        </div>
+    </div>
+
+    <!-- Savings Goal Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift gradient-card-4 border-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Savings Target</span>
+                <i class="fa-solid fa-bullseye text-pink"></i>
+            </div>
+            <h4 class="font-weight-bold text-pink mb-1">
+                {{ total_savings_goal | currency }}
+            </h4>
+            <small class="text-secondary fs-8">Active goals total</small>
+        </div>
+    </div>
+
+    <!-- AI Score Card -->
+    <div class="col-md-4 col-lg-2">
+        <div class="glass-card p-3 h-100 hover-lift border-0" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(16, 185, 129, 0.15));">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fs-7 font-weight-medium">Financial Score</span>
+                <i class="fa-solid fa-robot text-cyan"></i>
+            </div>
+            <h4 class="font-weight-bold text-cyan mb-1">
+                {{ financial_score }} / 100
+            </h4>
+            <small class="text-secondary fs-8">AI health score</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- AI Advisor Panel -->
+    <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0 font-weight-bold text-primary">
+                    <i class="fa-solid fa-robot me-2"></i>AI Financial Advisor
+                </h5>
+                <a href="{{ url_for('dashboard.refresh_ai') }}" id="refreshAiBtn" class="btn btn-sm btn-outline-primary shadow-sm">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i>Refresh Insights
+                </a>
+            </div>
+            
+            <div class="advisor-box p-3 rounded bg-secondary bg-opacity-10" style="max-height: 380px; overflow-y: auto;">
+                <div class="text-secondary" style="white-space: pre-wrap; font-size: 0.95rem; line-height: 1.6;">{{ ai_suggestions | safe }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Transactions Panel -->
+    <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0 font-weight-bold text-primary">
+                    <i class="fa-solid fa-list-check me-2"></i>Recent Activity
+                </h5>
+                <a href="{{ url_for('expense.index') }}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+            </div>
+            
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                <table class="table table-hover align-middle custom-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Source/Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in recent_transactions %}
+                        <tr>
+                            <td class="fs-7">{{ t.date.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <div class="font-weight-medium text-primary fs-7">
+                                    {% if t.type == 'Income' %}
+                                    <i class="fa-solid fa-circle-arrow-down text-success me-2"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-circle-arrow-up text-danger me-2"></i>
+                                    {% endif %}
+                                    {{ t.category }}
+                                </div>
+                                <small class="text-secondary fs-8 d-block">{{ t.source_desc }}</small>
+                            </td>
+                            <td class="font-weight-bold fs-7 {% if t.type == 'Income' %}text-success{% else %}text-danger{% endif %}">
+                                {% if t.type == 'Income' %}+{% else %}-{% endif %}₹{{ t.amount | round(2) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-secondary py-4">No recent activity found. Click Income or Expenses modules to add items.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid Section -->
+<h4 class="font-weight-bold mb-4 mt-5"><i class="fa-solid fa-chart-simple text-primary me-2"></i>Financial Visualizations</h4>
+<div class="row g-4">
+    <!-- Category Chart -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 text-center">
+            <h6 class="font-weight-bold text-secondary mb-3 text-start">Expense Distribution by Category</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="expenseCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cashflow comparison Chart -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 text-center">
+            <h6 class="font-weight-bold text-secondary mb-3 text-start">Income vs Total Expenses (Current Month)</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="incomeVsExpenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Budget Allocations comparison -->
+    <div class="col-lg-12">
+        <div class="glass-card p-4 text-center">
+            <h6 class="font-weight-bold text-secondary mb-3 text-start">Needs vs Wants vs Savings (Recommended Target vs Actual)</h6>
+            <div style="height: 320px; position: relative;">
+                <canvas id="budgetDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Spending timeline -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 text-center">
+            <h6 class="font-weight-bold text-secondary mb-3 text-start">Expense Spending Trend (Past 6 Months)</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="monthlySpendingChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Savings goal progress timeline -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 text-center">
+            <h6 class="font-weight-bold text-secondary mb-3 text-start">Active Savings Goals Progress</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="savingsProgressChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

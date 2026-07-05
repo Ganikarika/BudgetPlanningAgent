@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - AI-Powered Budget Planning Agent{% endblock %}
+
+{% block content %}
+<div class="row align-items-center py-5">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3 font-weight-bold fs-7">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Next Generation Wealth Management
+        </span>
+        <h1 class="display-4 font-weight-bold mb-4" style="line-height: 1.2;">
+            Take Control of Your Finances with <span class="text-primary">AI Insight</span>
+        </h1>
+        <p class="lead text-secondary mb-5">
+            Log your income and expenses, configure customized budget distributions using the 50/30/20 rule, track active savings milestones, and obtain real-time financial advisory suggestions powered by OpenAI.
+        </p>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 shadow hover-lift">
+                <i class="fa-solid fa-user-plus me-2"></i>Get Started Free
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg px-4 hover-lift">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Login
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 text-center">
+        <!-- Main Graphic container -->
+        <div class="glass-card p-4 hover-lift shadow-lg">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="text-start">
+                    <h5 class="mb-0 font-weight-bold"><i class="fa-solid fa-shield-halved text-success me-2"></i>Smart Wallet Status</h5>
+                    <small class="text-secondary">Current budget projection</small>
+                </div>
+                <span class="badge bg-success-subtle text-success">Healthy</span>
+            </div>
+            
+            <!-- Graphics representation -->
+            <div class="mb-4 text-start">
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="text-secondary">Needs Budget (50%)</span>
+                    <span class="font-weight-bold">₹15,000 / ₹30,000 Spent</span>
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="text-secondary">Wants Budget (30%)</span>
+                    <span class="font-weight-bold">₹12,600 / ₹18,000 Spent</span>
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-cyan" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-1 fs-7">
+                    <span class="text-secondary">Savings Goal Progress (20%)</span>
+                    <span class="font-weight-bold">₹8,000 / ₹12,000 Saved</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 66%" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+            
+            <div class="p-3 bg-secondary bg-opacity-10 rounded text-start fs-7">
+                <p class="mb-0 text-secondary">
+                    <i class="fa-solid fa-quote-left text-primary me-2"></i>
+                    <strong>AI Advisor:</strong> You spent 12% less on Wants categories this week! You can redirect those savings to accelerate your 'Emergency Fund' goal.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mt-5 pt-5 border-top border-secondary border-opacity-10 text-center">
+    <h2 class="font-weight-bold mb-5">Features Engineered For Growth</h2>
+    <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 h-100 hover-lift shadow-sm">
+            <div class="bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                <i class="fa-solid fa-brain fs-4"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">AI advisor</h5>
+            <p class="text-secondary mb-0">Get tailored evaluations of your transaction histories and overspending risks powered by ChatGPT API.</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 h-100 hover-lift shadow-sm">
+            <div class="bg-success text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                <i class="fa-solid fa-chart-pie fs-4"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Dynamic Charts</h5>
+            <p class="text-secondary mb-0">Visualize income ratios, monthly cashflows, category budgets, and savings completions in real time using Chart.js.</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 h-100 hover-lift shadow-sm">
+            <div class="bg-info text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                <i class="fa-solid fa-file-pdf fs-4"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Pandas Reports</h5>
+            <p class="text-secondary mb-0">Analyze averages, highest/lowest items, and monthly growth rates, then export reports as CSV or PDF documents.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
