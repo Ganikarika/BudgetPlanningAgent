@@ -1,6 +1,6 @@
 # AI-Powered Budget Planning Agent 🤖💰
 
-A complete, professional, and modular personal finance management web application built with **Flask**, **SQLAlchemy**, **Pandas**, **Chart.js**, and **OpenAI GPT API** — designed as a final-year college project.
+A complete, professional, and modular personal finance management web application built with **Flask**, **SQLAlchemy**, **Pandas**, **Chart.js**, and **GROQ API** — designed as a final-year college project.
 
 ---
 
