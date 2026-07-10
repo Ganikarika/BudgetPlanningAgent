@@ -29,64 +29,7 @@ Authentication	Werkzeug Password Hashing
 Version Control	Git & GitHub
 Deployment	Railway / Render
 
-BudgetPlanningAgent/
-│
-├── app.py                     # Main Flask application
-├── config.py                  # Application configuration
-├── requirements.txt           # Project dependencies
-├── README.md                  # Project documentation
-│
-├── models/
-│   ├── user.py
-│   ├── income.py
-│   ├── expense.py
-│   ├── budget.py
-│   └── saving.py
-│
-├── routes/
-│   ├── auth.py
-│   ├── dashboard.py
-│   ├── income.py
-│   ├── expense.py
-│   ├── budget.py
-│   ├── reports.py
-│   └── savings.py
-│
-├── services/
-│   ├── ai_service.py
-│   ├── chat_service.py
-│   └── analysis.py
-│
-├── utils/
-│   ├── db.py
-│   ├── helpers.py
-│   ├── budget_calculator.py
-│   ├── ai_advisor.py
-│   └── chart.py
-│
-├── templates/
-│   ├── base.html
-│   ├── login.html
-│   ├── register.html
-│   ├── dashboard.html
-│   ├── income.html
-│   ├── expenses.html
-│   ├── budget.html
-│   ├── savings.html
-│   ├── reports.html
-│   ├── profile.html
-│   ├── edit_income.html
-│   └── edit_expense.html
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-└── instance/
-    └── budget_agent.db
-
-    🚀 Run the Project
+🚀 Run the Project
 python app.py
 
 Open your browser:
