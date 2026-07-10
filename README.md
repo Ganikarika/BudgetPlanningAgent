@@ -15,6 +15,7 @@ Feature	Description
 📑 Reports	Category-wise expense analysis and monthly financial summaries using Pandas
 🌙 Dark Mode	Light/Dark theme toggle
 📱 Responsive Design	Mobile-friendly interface built with Bootstrap 5
+
 🛠️ Technology Stack
 Layer	Technology
 Backend	Python 3.x, Flask
@@ -27,7 +28,7 @@ Charts	Chart.js
 Authentication	Werkzeug Password Hashing
 Version Control	Git & GitHub
 Deployment	Railway / Render
-📁 Project Structure
+
 BudgetPlanningAgent/
 │
 ├── app.py                     # Main Flask application
@@ -84,41 +85,14 @@ BudgetPlanningAgent/
 │
 └── instance/
     └── budget_agent.db
-⚙️ Installation
-Prerequisites
-Python 3.12+
-pip
-Groq API Key
-Step 1: Clone the Repository
-git clone <repository-url>
-cd BudgetPlanningAgent
-Step 2: Create Virtual Environment
-Windows
-python -m venv venv
-venv\Scripts\activate
-Linux / macOS
-python3 -m venv venv
-source venv/bin/activate
-Step 3: Install Dependencies
-pip install -r requirements.txt
-Step 4: Configure Environment Variables
 
-Create a .env file.
-
-SECRET_KEY=your_secret_key
-
-GROQ_API_KEY=your_groq_api_key
-
-SQLite is automatically created when the application starts.
-
-No additional database installation is required.
-
-🚀 Run the Project
+    🚀 Run the Project
 python app.py
 
 Open your browser:
 
 http://localhost:5000
+
 🗄️ Database Schema
 
 The project uses SQLite with SQLAlchemy ORM.
@@ -158,6 +132,7 @@ goal
 target_amount
 current_amount
 deadline
+
 📊 Dashboard Features
 
 The dashboard displays:
@@ -171,13 +146,7 @@ Monthly Spending
 Expense by Category
 Income vs Expense
 AI Financial Insights
-📡 REST API Endpoints
-Endpoint	Description
-/api/chart/expense-by-category	Expense distribution by category
-/api/chart/monthly-spending	Monthly expense analysis
-/api/chart/income-vs-expense	Income vs expenses
-/api/chart/savings-progress	Savings goal progress
-/api/chart/budget-distribution	Recommended vs actual budget
+
 💡 Budget Planning Logic
 
 The application follows the 50/30/20 budgeting rule.
@@ -218,12 +187,16 @@ Monthly Spending Trends
 Income vs Expense Reports
 Savings Progress
 Budget Utilization Reports
+
+
 🔒 Security Features
 Password Hashing (Werkzeug)
 Session-Based Authentication
 Protected Routes
 Secure Form Validation
 SQLAlchemy ORM to help prevent SQL injection
+
+
 🚀 Future Enhancements
 Bank Statement Import
 Multi-Currency Support
