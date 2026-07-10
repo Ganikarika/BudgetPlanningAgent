@@ -1,293 +1,235 @@
-# AI-Powered Budget Planning Agent 🤖💰
+🤖💰 AI-Powered Budget Planning Agent
 
-A complete, professional, and modular personal finance management web application built with **Flask**, **SQLAlchemy**, **Pandas**, **Chart.js**, and **GROQ API** — designed as a final-year college project.
+An AI-powered personal finance management web application built using Python, Flask, SQLite, SQLAlchemy, Pandas, Chart.js, Bootstrap, and the Groq API. The application helps users manage income, expenses, budgets, and savings goals while providing AI-generated financial recommendations based on their spending habits.
 
----
-
-## ✨ Features
-
-| Feature | Description |
-|---|---|
-| 🔐 User Authentication | Secure registration, login, logout with password hashing (Werkzeug) |
-| 💰 Income Tracking | Add, edit, delete income records with source and date |
-| 🧾 Expense Tracking | Full CRUD with search, filter by category/date, and pagination |
-| 📊 Budget Planner | 50/30/20 rule (fully customizable) with recommended vs actual bar comparisons |
-| 🎯 Savings Goals | Create goals, track progress with visual progress bars |
-| 📈 Reports & Analytics | Pandas-powered category rankings, savings growth history |
-| 📄 PDF/CSV Export | Professional PDF via ReportLab, raw CSV data downloads |
-| 🤖 AI Financial Advisor | OpenAI GPT-powered analysis with offline rule-based fallback |
-| 🌙 Dark Mode | Full light/dark theme toggle with localStorage persistence |
-| 📱 Responsive Design | Mobile-first Bootstrap 5 layout with premium glassmorphism UI |
-| 📉 Interactive Charts | 5 Chart.js visualizations loaded asynchronously from REST endpoints |
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-|---|---|
-| **Backend** | Python 3.12+, Flask 3.x, Flask-SQLAlchemy |
-| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript ES6, Chart.js |
-| **Database** | MySQL (primary) with SQLite fallback |
-| **ORM** | SQLAlchemy with PyMySQL driver |
-| **AI** | OpenAI GPT-3.5-turbo / GPT-4o via Python SDK |
-| **Data Analysis** | Pandas 2.x |
-| **PDF Generation** | ReportLab |
-
----
-
-## 📁 Project Structure
-
-```
+✨ Features
+Feature	Description
+🔐 User Authentication	Secure user registration, login, logout, and password hashing using Werkzeug
+💰 Income Management	Add, edit, update, and delete income records
+🧾 Expense Management	Record expenses with categories, edit, delete, search, and filter
+📊 Budget Planning	Budget allocation based on the 50/30/20 budgeting rule
+🎯 Savings Goals	Create savings goals and track progress visually
+📈 Dashboard Analytics	Displays income, expenses, balance, and savings statistics
+📉 Interactive Charts	Visualize financial data using Chart.js
+🤖 AI Financial Advisor	Personalized financial advice generated using the Groq API
+📑 Reports	Category-wise expense analysis and monthly financial summaries using Pandas
+🌙 Dark Mode	Light/Dark theme toggle
+📱 Responsive Design	Mobile-friendly interface built with Bootstrap 5
+🛠️ Technology Stack
+Layer	Technology
+Backend	Python 3.x, Flask
+Frontend	HTML5, CSS3, Bootstrap 5, JavaScript
+Database	SQLite
+ORM	SQLAlchemy
+AI Integration	Groq API (Llama Models)
+Data Analysis	Pandas
+Charts	Chart.js
+Authentication	Werkzeug Password Hashing
+Version Control	Git & GitHub
+Deployment	Railway / Render
+📁 Project Structure
 BudgetPlanningAgent/
-├── app.py                  # Flask app factory and entry point
-├── config.py               # Configuration (env vars, paths, limits)
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment variable template
-├── database.sql            # MySQL schema creation script
-├── README.md               # Project documentation
 │
-├── models/                 # SQLAlchemy ORM Models
-│   ├── user.py             # User model (auth + relationships)
-│   ├── income.py           # Income model
-│   ├── expense.py          # Expense model
-│   ├── budget.py           # Budget config model
-│   └── saving.py           # Savings goals model
+├── app.py                     # Main Flask application
+├── config.py                  # Application configuration
+├── requirements.txt           # Project dependencies
+├── README.md                  # Project documentation
 │
-├── routes/                 # Flask Blueprint route handlers
-│   ├── auth.py             # Register, Login, Logout, Profile
-│   ├── dashboard.py        # Dashboard + Chart.js API endpoints
-│   ├── income.py           # Income CRUD
-│   ├── expense.py          # Expense CRUD with filters/pagination
-│   ├── budget.py           # Budget calculations and configuration
-│   ├── reports.py          # Reports + PDF/CSV export
-│   └── savings.py          # Savings goals CRUD
+├── models/
+│   ├── user.py
+│   ├── income.py
+│   ├── expense.py
+│   ├── budget.py
+│   └── saving.py
 │
-├── utils/                  # Utility modules
-│   ├── db.py               # SQLAlchemy instance
-│   ├── helpers.py          # Auth decorators, date parsers
-│   ├── budget_calculator.py# 50/30/20 allocation calculator
-│   ├── ai_advisor.py       # OpenAI API + fallback advisor
-│   └── chart.py            # Chart.js data formatters
+├── routes/
+│   ├── auth.py
+│   ├── dashboard.py
+│   ├── income.py
+│   ├── expense.py
+│   ├── budget.py
+│   ├── reports.py
+│   └── savings.py
 │
-├── services/               # Business logic services
-│   ├── analysis.py         # Pandas financial analysis
-│   └── recommendation.py  # Rule-based local recommendations
+├── services/
+│   ├── ai_service.py
+│   ├── chat_service.py
+│   └── analysis.py
 │
-├── templates/              # Jinja2 HTML Templates
-│   ├── base.html           # Main layout shell (sidebar, dark mode, flash)
-│   ├── index.html          # Public landing page
-│   ├── login.html          # Login form
-│   ├── register.html       # Registration form
-│   ├── dashboard.html      # Main financial dashboard
-│   ├── income.html         # Income management
-│   ├── expenses.html       # Expense management with filters
-│   ├── budget.html         # Budget planner
-│   ├── savings.html        # Savings goals tracker
-│   ├── reports.html        # Analytics and exports
-│   ├── profile.html        # User profile settings
-│   ├── edit_income.html    # Income edit form
-│   ├── edit_expense.html   # Expense edit form
-│   ├── 404.html            # 404 error page
-│   └── 500.html            # 500 error page
+├── utils/
+│   ├── db.py
+│   ├── helpers.py
+│   ├── budget_calculator.py
+│   ├── ai_advisor.py
+│   └── chart.py
+│
+├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── income.html
+│   ├── expenses.html
+│   ├── budget.html
+│   ├── savings.html
+│   ├── reports.html
+│   ├── profile.html
+│   ├── edit_income.html
+│   └── edit_expense.html
 │
 ├── static/
 │   ├── css/
-│   │   └── style.css       # Custom CSS (glassmorphism, dark mode, animations)
 │   ├── js/
-│   │   └── script.js       # Theme toggle, Chart.js, loading spinner
 │   └── images/
-│       └── profiles/       # User uploaded profile photos
 │
-└── instance/               # Auto-created for SQLite fallback db
-```
-
----
-
-## ⚙️ Installation Guide
-
-### Prerequisites
-- Python 3.12+
-- pip
-- MySQL Server 8.x (or use SQLite fallback — no MySQL required)
-- OpenAI API Key (optional — offline fallback advisor is built-in)
-
-### Step 1: Clone / Extract the Project
-
-```bash
+└── instance/
+    └── budget_agent.db
+⚙️ Installation
+Prerequisites
+Python 3.12+
+pip
+Groq API Key
+Step 1: Clone the Repository
+git clone <repository-url>
 cd BudgetPlanningAgent
-```
-
-### Step 2: Create a Virtual Environment
-
-```bash
+Step 2: Create Virtual Environment
+Windows
 python -m venv venv
-# Windows:
 venv\Scripts\activate
-# macOS/Linux:
+Linux / macOS
+python3 -m venv venv
 source venv/bin/activate
-```
-
-### Step 3: Install Dependencies
-
-```bash
+Step 3: Install Dependencies
 pip install -r requirements.txt
-```
+Step 4: Configure Environment Variables
 
-### Step 4: Configure Environment Variables
+Create a .env file.
 
-Copy the example env file:
-```bash
-copy .env.example .env       # Windows
-cp .env.example .env         # macOS/Linux
-```
+SECRET_KEY=your_secret_key
 
-Open `.env` and fill in your values:
-```env
-SECRET_KEY=some_very_secure_random_key_here
-DATABASE_URL=mysql+pymysql://root:yourpassword@localhost:3306/budget_agent
-OPENAI_API_KEY=sk-your-openai-key-here
-```
+GROQ_API_KEY=your_groq_api_key
 
-> **Note:** If you leave `DATABASE_URL` empty, the app automatically falls back to a local SQLite file (`instance/budget_agent.db`) — no MySQL required for testing.
+SQLite is automatically created when the application starts.
 
----
+No additional database installation is required.
 
-## 🗄️ MySQL Configuration
-
-### Step 1: Create the Database
-
-Log in to MySQL and run:
-```sql
-CREATE DATABASE budget_agent;
-```
-
-Or run the provided SQL script:
-```bash
-mysql -u root -p < database.sql
-```
-
-### Step 2: Update .env
-
-Set your MySQL credentials in `.env`:
-```
-DATABASE_URL=mysql+pymysql://root:yourpassword@localhost:3306/budget_agent
-```
-
-> The app uses SQLAlchemy's `db.create_all()` on startup to auto-create all tables.
-
----
-
-## 🤖 OpenAI API Setup
-
-1. Create an account at [platform.openai.com](https://platform.openai.com)
-2. Navigate to **API Keys** and create a new secret key
-3. Add it to your `.env` file:
-   ```
-   OPENAI_API_KEY=sk-proj-xxxxxxxxxxxx
-   ```
-4. The model used is `gpt-3.5-turbo` (configurable in `utils/ai_advisor.py`)
-
-> **No API key?** The app includes a full rule-based offline fallback advisor that works without any API key.
-
----
-
-## 🚀 Running the Application
-
-```bash
+🚀 Run the Project
 python app.py
-```
 
-Open your browser at: **http://localhost:5000**
+Open your browser:
 
----
+http://localhost:5000
+🗄️ Database Schema
 
-## 🗃️ Database Schema (ER Overview)
+The project uses SQLite with SQLAlchemy ORM.
 
-```
-users (user_id PK, name, email UNIQUE, password, created_at)
-  │
-  ├── income (income_id PK, user_id FK, amount, source, date)
-  ├── expenses (expense_id PK, user_id FK, category, amount, description, date)
-  ├── budget (budget_id PK, user_id FK UNIQUE, monthly_income, fixed_expenses,
-  │           recommended_budget, remaining_amount,
-  │           needs_percentage, wants_percentage, savings_percentage)
-  └── savings (saving_id PK, user_id FK, goal, target_amount, current_amount, deadline)
-```
+Users
+user_id
+name
+email
+password
+created_at
+Income
+income_id
+user_id
+source
+amount
+date
+Expenses
+expense_id
+user_id
+category
+amount
+description
+date
+Budget
+budget_id
+user_id
+monthly_income
+recommended_budget
+remaining_amount
+needs_percentage
+wants_percentage
+savings_percentage
+Savings
+saving_id
+user_id
+goal
+target_amount
+current_amount
+deadline
+📊 Dashboard Features
 
----
+The dashboard displays:
 
-## 📡 REST API Endpoints (Chart.js Data)
+Total Income
+Total Expenses
+Current Balance
+Savings Progress
+Budget Distribution
+Monthly Spending
+Expense by Category
+Income vs Expense
+AI Financial Insights
+📡 REST API Endpoints
+Endpoint	Description
+/api/chart/expense-by-category	Expense distribution by category
+/api/chart/monthly-spending	Monthly expense analysis
+/api/chart/income-vs-expense	Income vs expenses
+/api/chart/savings-progress	Savings goal progress
+/api/chart/budget-distribution	Recommended vs actual budget
+💡 Budget Planning Logic
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/chart/expense-by-category` | GET | Expense totals grouped by category |
-| `/api/chart/monthly-spending` | GET | Monthly expense totals (last 6 months) |
-| `/api/chart/income-vs-expense` | GET | Current month income vs total expenses |
-| `/api/chart/savings-progress` | GET | Savings goals target vs current amounts |
-| `/api/chart/budget-distribution` | GET | Recommended vs actual Needs/Wants/Savings |
+The application follows the 50/30/20 budgeting rule.
 
-All endpoints return JSON and require an active user session.
+Category	Default Percentage
+Needs	50%
+Wants	30%
+Savings	20%
 
----
+Users can customize these percentages according to their financial goals.
 
-## 💡 Budget Logic
+🤖 AI Financial Advisor
 
-| Allocation | Default % | Example (₹60,000 income) |
-|---|---|---|
-| Needs (Food, Rent, Bills, Healthcare) | 50% | ₹30,000 |
-| Wants (Shopping, Travel, Entertainment, Education, Other) | 30% | ₹18,000 |
-| Savings | 20% | ₹12,000 |
+The AI Advisor uses the Groq API with Llama models to analyze the user's financial information.
 
-Percentages are fully customizable per user in the Budget Module. System validates that all three must sum to exactly 100%.
+The AI considers:
 
----
+Monthly Income
+Total Expenses
+Expense Categories
+Savings Goals
+Budget Distribution
 
-## 🧠 AI Financial Advisor
+It generates:
 
-The AI module (`utils/ai_advisor.py`) sends a structured prompt to OpenAI GPT containing:
-- Monthly income
-- Expenses by category
-- Savings goal targets
-- Fixed expense baseline
+Spending Analysis
+Overspending Alerts
+Personalized Budget Recommendations
+Savings Tips
+Monthly Financial Advice
+Motivational Financial Guidance
+📈 Reports & Analytics
 
-It returns:
-- **Financial Health Score** (0–100)
-- **Overspending Alerts**
-- **Emergency Fund Advice**
-- **Saving Tips & Improvements**
-- **Weekly & Monthly Recommendations**
-- **Motivational Financial Guidance**
+Using Pandas, the application provides:
 
-The dashboard caches the response in the user session to avoid repeated API calls on each page load. Use the **"Refresh Insights"** button to regenerate advice.
-
----
-
-## 🔮 Future Enhancements
-
-- [ ] Bank account statement import (CSV/PDF parser)
-- [ ] Multi-currency support with live exchange rates
-- [ ] Email digest notifications (weekly budget summary)
-- [ ] Mobile app (React Native) connected to the Flask REST API
-- [ ] Investment portfolio tracker with market data integration
-- [ ] Recurring transactions automation (subscription tracking)
-- [ ] Budget sharing for couples/families
-- [ ] Gamification (achievement badges for savings milestones)
-
----
-
-## 📸 Screenshots
-
-> Deploy the app locally and navigate to `/dashboard` to view the live UI.
-
----
-
-## 👨‍💻 Author
-
-Developed as a Final Year College Project demonstrating full-stack web development with AI integration, data analysis, and production-ready Flask architecture.
-
----
-
-## 📜 License
-
-This project is intended for educational purposes.
+Category-wise Expense Analysis
+Monthly Spending Trends
+Income vs Expense Reports
+Savings Progress
+Budget Utilization Reports
+🔒 Security Features
+Password Hashing (Werkzeug)
+Session-Based Authentication
+Protected Routes
+Secure Form Validation
+SQLAlchemy ORM to help prevent SQL injection
+🚀 Future Enhancements
+Bank Statement Import
+Multi-Currency Support
+Email Budget Reports
+Mobile Application
+Investment Portfolio Tracking
+Recurring Expense Detection
+Bill Payment Reminders
+AI Expense Prediction
