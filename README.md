@@ -1,6 +1,6 @@
 🤖💰 AI-Powered Budget Planning Agent
 
-Link :https://budgetplanningagent-production.up.railway.app/
+Link :https://budgetplanningagent-7pbq.onrender.com/
 
 An AI-powered personal finance management web application built using Python, Flask, SQLite, SQLAlchemy, Pandas, Chart.js, Bootstrap, and the Groq API. The application helps users manage income, expenses, budgets, and savings goals while providing AI-generated financial recommendations based on their spending habits.
 
