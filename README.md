@@ -31,13 +31,6 @@ Authentication	Werkzeug Password Hashing
 Version Control	Git & GitHub
 Deployment	Railway / Render
 
-🚀 Run the Project
-python app.py
-
-Open your browser:
-
-http://localhost:5000
-
 🗄️ Database Schema
 
 The project uses SQLite with SQLAlchemy ORM.
